@@ -46,3 +46,5 @@ app.use(errorHandler);
 app.listen(env.PORT, () => {
   console.log(`Server jalan di http://localhost:${env.PORT}`);
 });
+
+export default app;
