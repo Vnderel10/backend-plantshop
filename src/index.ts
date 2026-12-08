@@ -9,26 +9,21 @@ import routes from "./routes";
 const app = express();
 
 const allowedOrigins = [
-  ...env.CLIENT_URL.split(",").map((url) => url.trim()),
+  ...env.CLIENT_URL.split(",").map((url) => url.trim().replace(/\/$/, "")),
   "https://cerulean-faloodeh-ce80c6.netlify.app",
-];
+].filter(Boolean);
 
 app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Izinkan request tanpa origin (Postman, mobile app)
-      // dan semua port localhost (Flutter web port-nya acak)
-      if (!origin || /^http:\/\/localhost:\d+$/.test(origin)) {
-        return callback(null, true);
-      }
-
-      // Izinkan origin yang terdaftar di CLIENT_URL (.env)
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      callback(new Error("Not allowed by CORS"));
+      // Request tanpa origin (Postman, server-ke-server)
+      if (!origin) return callback(null, true);
+      // Semua port localhost (Flutter web saat development)
+      if (/^http:\/\/localhost:\d+$/.test(origin)) return callback(null, true);
+      // Alamat Netlify dan isi CLIENT_URL
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
     },
     credentials: true,
   }),
@@ -46,8 +41,11 @@ app.use("/api", routes);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(env.PORT, () => {
-  console.log(`Server jalan di http://localhost:${env.PORT}`);
-});
+// Di Vercel server tidak perlu listen, cukup mengekspor app
+if (!process.env.VERCEL) {
+  app.listen(env.PORT, () => {
+    console.log(`Server jalan di http://localhost:${env.PORT}`);
+  });
+}
 
 export default app;
