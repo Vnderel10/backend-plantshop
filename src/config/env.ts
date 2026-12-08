@@ -11,6 +11,8 @@ const envSchema = z.object({
   DB_USER: z.string().min(1, "DB_USER wajib diisi"),
   DB_PASSWORD: z.string().default(""),
   DB_NAME: z.string().min(1, "DB_NAME wajib diisi"),
+    DB_SSL: z.enum(["true", "false"]).default("false"),
+  DB_SSL_CA: z.string().default(""),
 
   JWT_SECRET: z.string().min(16, "JWT_SECRET minimal 16 karakter"),
   JWT_EXPIRES_IN: z.string().default("7d"),
