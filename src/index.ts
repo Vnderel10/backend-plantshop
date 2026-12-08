@@ -8,7 +8,10 @@ import routes from "./routes";
 
 const app = express();
 
-const allowedOrigins = env.CLIENT_URL.split(",").map((url) => url.trim());
+const allowedOrigins = [
+  ...env.CLIENT_URL.split(",").map((url) => url.trim()),
+  "https://cerulean-faloodeh-ce80c6.netlify.app",
+];
 
 app.use(helmet());
 app.use(
